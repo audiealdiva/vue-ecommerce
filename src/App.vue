@@ -1,6 +1,10 @@
 <template>
   <div :class="['app', pageClass]">
     <div class="card">
+      <div v-if="loading" class="loading-overlay">
+        <div class="spinner"></div>
+      </div>
+
       <section class="card-body" v-if="product">
         <div class="image-wrapper">
           <img :src="product.image" alt="Product Image" class="product-image" />
@@ -58,6 +62,7 @@ export default {
     return {
       index: 1,
       product: null,
+      loading: false
     };
   },
   computed: {
@@ -70,6 +75,7 @@ export default {
   },
   methods: {
     async fetchProduct() {
+      this.loading = true;
       try {
         const res = await fetch(`https://fakestoreapi.com/products/${this.index}`);
         const data = await res.json();
@@ -82,6 +88,8 @@ export default {
       } catch (err) {
         console.error(err);
         this.product = null;
+      } finally {
+        this.loading = false;
       }
     },
     nextProduct() {
@@ -228,6 +236,32 @@ export default {
   box-shadow: var(--shadow);
   transition: var(--transition);
   padding: 20px;
+}
+
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+  border-radius: var(--radius);
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid #ccc;
+  border-top-color: var(--men-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .card-body {
