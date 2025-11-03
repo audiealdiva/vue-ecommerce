@@ -1,29 +1,52 @@
 <template>
   <div :class="['app', pageClass]">
     <div class="card">
-      <header class="card-header">
-        <h1>E-Commerce</h1>
-      </header>
-
       <section class="card-body" v-if="product">
         <div class="image-wrapper">
           <img :src="product.image" alt="Product Image" class="product-image" />
         </div>
+
         <div class="info">
-          <h2 class="title">{{ product.title }}</h2>
-          <p class="category">{{ product.category }}</p>
-          <p class="desc">{{ product.description }}</p>
-          <div class="price-tag">$ {{ product.price }}</div>
+          <div class="info-header">
+            <h2 class="title">{{ product.title }}</h2>
+            <div class="category-row">
+              <p class="category">{{ product.category }}</p>
+              <span class="rating">
+                <span class="rating-text">{{ product.rating.rate }}/5</span>
+                <div class="rating-dots">
+                  <div
+                    v-for="(dot, index) in 5"
+                    :key="index"
+                    class="dot"
+                    :style="getDotStyle(index)"
+                  ></div>
+                </div>
+              </span>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="info-body">
+            <p class="desc">{{ product.description }}</p>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="info-footer">
+            <div class="price-tag">$ {{ product.price }}</div>
+            <div class="buttons">
+              <button class="buy-btn">Buy Now</button>
+              <button @click="nextProduct" class="next-btn">Next Product</button>
+            </div>
+          </div>
         </div>
       </section>
 
       <section v-else class="unavailable">
-        <p>Product not available for this category</p>
+        <p>This product is unavailable to show</p>
+        <button @click="nextProduct" class="next-btn center-btn">Next Product</button>
       </section>
-
-      <footer class="card-footer">
-        <button @click="nextProduct" class="next-btn">Next Product</button>
-      </footer>
     </div>
   </div>
 </template>
@@ -66,6 +89,24 @@ export default {
       if (this.index > 20) this.index = 1;
       this.fetchProduct();
     },
+    getDotStyle(index) {
+      if (!this.product || !this.product.rating) return {};
+
+      const rate = this.product.rating.rate;
+      const fullDots = Math.floor(rate);
+      const partial = rate - fullDots;
+
+      if (index < fullDots) {
+        return { background: this.product.category.includes("women") ? "var(--women-primary)" : "var(--men-primary)" };
+      } else if (index === fullDots && partial > 0) {
+        const color = this.product.category.includes("women") ? "var(--women-primary)" : "var(--men-primary)";
+        return {
+          background: `linear-gradient(to right, ${color} ${partial * 100}%, #ddd ${partial * 100}%)`,
+        };
+      } else {
+        return { background: "#ddd" };
+      }
+    }
   },
   mounted() {
     this.fetchProduct();
@@ -75,22 +116,21 @@ export default {
 
 <style>
 :root {
-  --men-bg: #e3f2fd;
-  --men-primary: #004da5;
-  --men-accent: #aad9ff;
+  --men-accent: #d6e6ff;
+  --men-primary: #002772;
 
-  --women-bg: #fce4ec;
-  --women-primary: #aa004a;
-  --women-accent: #ffa1c0;
+  --women-accent: #fde2ff;
+  --women-primary: #720060;
 
-  --unavailable-bg: #f5f5f5;
-  --unavailable-text: #666;
-  --unavailable-border: #ccc;
+  --unavailable-accent: #dcdcdc;
+  --unavailable-primary: #1e1e1e;
 
-  --text-dark: #222;
-  --text-light: #fff;
-  --shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
-  --radius: 16px;
+  --text-dark: #3f3f3f;
+  --text-light: #ffffff;
+  --gray: #dcdcdc;
+  --white: #ffffff;
+  --shadow: 0 6px 18px #dcdcdc;
+  --radius: 12px;
   --transition: all 0.3s ease;
 }
 
@@ -104,156 +144,265 @@ export default {
 }
 
 .page-men {
-  background: var(--men-bg);
-}
-
-.page-men .card {
-  border-top: 6px solid var(--men-primary);
-  box-shadow: var(--shadow);
+  background: linear-gradient(to bottom, var(--men-accent) 70%, #ffffff 30%);
 }
 
 .page-men .title {
   color: var(--men-primary);
 }
 
-.page-men .next-btn {
+.page-men .buy-btn {
   background: var(--men-primary);
 }
+
+.page-men .buy-btn:hover {
+  background: var(--men-accent);
+}
+
+.page-men .next-btn {
+  background: #ffffff;
+  color: var(--men-primary);
+  border: 3px solid var(--men-primary);
+}
+
 .page-men .next-btn:hover {
   background: var(--men-accent);
 }
 
 .page-women {
-  background: var(--women-bg);
-}
-
-.page-women .card {
-  border-top: 6px solid var(--women-primary);
-  box-shadow: var(--shadow);
+  background: linear-gradient(to bottom, var(--women-accent) 70%, #ffffff 30%);
 }
 
 .page-women .title {
   color: var(--women-primary);
 }
 
-.page-women .next-btn {
+.page-women .buy-btn {
   background: var(--women-primary);
 }
+
+.page-women .buy-btn:hover {
+  background: var(--women-accent);
+}
+
+.page-women .next-btn {
+  background: #ffffff;
+  color: var(--women-primary);
+  border: 3px solid var(--women-primary);
+}
+
 .page-women .next-btn:hover {
   background: var(--women-accent);
 }
 
 .page-unavailable {
-  background: var(--unavailable-bg);
-}
-
-.page-unavailable .card {
-  border: 2px dashed var(--unavailable-border);
-  box-shadow: none;
+  background: linear-gradient(to bottom, var(--unavailable-accent) 70%, #ffffff 30%);
 }
 
 .page-unavailable .unavailable {
-  color: var(--unavailable-text);
+  color: var(--unavailable-primary);
   text-align: center;
-  font-style: italic;
+  font-size: 25px;
   padding: 20px;
+}
+
+.page-unavailable .next-btn {
+  background: #ffffff;
+  color: var(--unavailable-primary);
+  border: 3px solid var(--unavailable-primary);
+}
+
+.page-unavailable .next-btn:hover {
+  background: var(--unavailable-accent);
 }
 
 .card {
   background: #fff;
   border-radius: var(--radius);
-  max-width: 750px;
+  max-width: 80%;
   width: 100%;
-  min-height: 300px;
-  overflow: hidden;
-  transition: var(--transition);
+  height: 600px;
   display: flex;
   flex-direction: column;
-}
-
-.card-header {
-  text-align: center;
-  padding: 16px;
-  background: rgba(0, 0, 0, 0.05);
-  font-size: 26px;
-  font-weight: bold;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+  padding: 20px;
 }
 
 .card-body {
-  padding: 20px;
-  min-height: 450px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  flex: 1;
+}
+
+.unavailable {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: var(--unavailable-primary);
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.unavailable .next-btn {
+  flex: none;
+  width: 40%;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
 }
 
 .image-wrapper {
+  flex: 0 0 35%;
   display: flex;
   justify-content: center;
-  margin-bottom: 12px;
+  align-items: center;
 }
 
 .product-image {
-  width: 120px;
-  height: 120px;
+  width: 100%;
+  max-width: 250px;
+  height: auto;
   object-fit: contain;
   border-radius: 8px;
   background: #fff;
   padding: 10px;
 }
 
+.info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-right: 20px;
+  height: 100%;
+}
+
+.info-header {
+  flex-shrink: 0;
+}
+
+.info-body {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.info-footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+}
+
 .info .title {
-  font-size: 25px;
+  font-size: 30px;
   font-weight: bold;
+  margin-bottom: 40px;
+}
+
+.category-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 6px;
 }
 
-.info .category {
-  color: #444;
+.category-row .category {
   font-weight: bold;
-  margin-bottom: 6px;
-  text-transform: capitalize;
+  color: var(--text-dark);
+  margin: 0;
+  line-height: 1;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
+}
+
+.rating-text {
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--text-dark);
+  line-height: 1;
+}
+
+.rating-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gray);
+  transition: background 0.3s ease;
 }
 
 .info .desc {
-  font-size: 14px;
+  font-size: 20px;
   color: #444;
   line-height: 1.4;
   margin-bottom: 12px;
-  max-height: 150px;
+  max-height: 400px;
   overflow-y: auto;
 }
 
 .price-tag {
-  background: #333;
-  color: white;
-  display: inline-block;
-  padding: 6px 12px;
-  border-radius: 8px;
+  font-size: 25px;
   font-weight: bold;
 }
 
-.card-footer {
-  margin-top: auto;
-  display: flex;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(0, 0, 0, 0.05);
+.page-men .price-tag {
+  color: var(--men-primary);
 }
 
-.next-btn {
-  background: #444;
+.page-women .price-tag {
+  color: var(--women-primary);
+}
+
+.divider {
   border: none;
-  color: white;
-  padding: 10px 20px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: bold;
-  transition: var(--transition);
+  border-bottom: 2px solid var(--gray);
+  margin: 0 0 12px;
 }
 
-.next-btn:hover {
-  transform: scale(1.05);
-  opacity: 0.9;
+.buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%; 
+}
+
+.buttons button {
+  flex: 1;
+}
+
+.buy-btn,
+.next-btn {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--white);
+  cursor: pointer;
+  transition: var(--transition);
 }
 </style>
